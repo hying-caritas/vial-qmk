@@ -23,6 +23,7 @@
 #include "keymap.h"
 #include "quantizer_mouse.h"
 #include "report_parser.h"
+#include "cli.h"
 
 const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {{
     {0xe0, 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7},
@@ -65,6 +66,7 @@ int8_t virtser_send_wrap(uint8_t c) {
 }
 
 void keyboard_pre_init_user(void) {
+    cli_init();
     print_set_sendchar(virtser_send_wrap);
 }
 
@@ -134,6 +136,7 @@ void housekeeping_task_user(void) {
             break;
         }
     }
+    cli_exec();
 }
 
 #include "vial.h"
