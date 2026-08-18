@@ -24,7 +24,6 @@
 #include "quantizer_mouse.h"
 #include "report_parser.h"
 #include "cli.h"
-#include "os_key_override.h"
 
 const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {{
     {0xe0, 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7},
@@ -77,20 +76,6 @@ static uint8_t get_gesture_threshold(void) {
 
 void keyboard_post_init_user(void) {
     set_mouse_gesture_threshold(get_gesture_threshold());
-    os_key_override_init();
-
-    user_config.raw = eeconfig_read_user();
-    switch (user_config.key_os_override) {
-        case KEY_OS_OVERRIDE_DISABLE:
-            remove_all_os_key_overrides();
-            break;
-        case US_KEY_JP_OS_OVERRIDE_DISABLE:
-            register_us_key_on_jp_os_overrides();
-            break;
-        case JP_KEY_US_OS_OVERRIDE_DISABLE:
-            register_jp_key_on_us_os_overrides();
-            break;
-    }
 }
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -131,23 +116,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     if (record->event.pressed) {
         switch (keycode) {
-            case QK_KB_0:
-            remove_all_os_key_overrides();
-            user_config.key_os_override = KEY_OS_OVERRIDE_DISABLE;
-            eeconfig_update_user(user_config.raw);
-            return false;
-
-            case QK_KB_1:
-            register_us_key_on_jp_os_overrides();
-            user_config.key_os_override = US_KEY_JP_OS_OVERRIDE_DISABLE;
-            eeconfig_update_user(user_config.raw);
-            return false;
-
-            case QK_KB_2:
-            register_jp_key_on_us_os_overrides();
-            user_config.key_os_override = JP_KEY_US_OS_OVERRIDE_DISABLE;
-            eeconfig_update_user(user_config.raw);
-            return false;
         }
     }
 
