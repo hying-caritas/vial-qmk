@@ -14,11 +14,14 @@ void alarm_pool_create(void) {}
 // Initialize USB host stack on core1
 void c1_usbh(void) {
     pio_usb_configuration_t pio_cfg = PIO_USB_DEFAULT_CONFIG;
-    pio_cfg.extra_error_retry_count = 10;
     pio_cfg.skip_alarm_pool         = true;
     tuh_configure(1, TUH_CFGID_RPI_PIO_USB_CONFIGURATION, &pio_cfg);
 
-    tuh_init(1);
+    tusb_rhport_init_t rh_init = {
+        .role  = TUSB_ROLE_HOST,
+        .speed = TUSB_SPEED_FULL,
+    };
+    tusb_init(1, &rh_init);
     c1_start_timer();
 }
 
