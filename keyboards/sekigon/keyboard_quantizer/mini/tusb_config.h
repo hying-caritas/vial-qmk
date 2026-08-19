@@ -35,6 +35,11 @@
 // COMMON CONFIGURATION
 //--------------------------------------------------------------------
 
+// Same definition as pico SDK platform.h; identical redefinition is harmless
+#ifndef __not_in_flash
+#define __not_in_flash(group) __attribute__((section(".time_critical." group)))
+#endif
+
 #define CFG_TUSB_OS               OPT_OS_CUSTOM
 #define CFG_TUSB_MCU              OPT_MCU_RP2040
 
