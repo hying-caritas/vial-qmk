@@ -589,11 +589,9 @@ __attribute__((weak)) void virtser_recv(uint8_t c) {
 }
 
 void virtser_task(void) {
-    uint8_t buffer[CDC_EPSIZE];
-    while (receive_report(USB_ENDPOINT_OUT_CDC_DATA, buffer, sizeof(buffer))) {
-        for (int i = 0; i < sizeof(buffer); i++) {
-            virtser_recv(buffer[i]);
-        }
+    uint8_t c;
+    while (receive_report(USB_ENDPOINT_OUT_CDC_DATA, &c, 1)) {
+        virtser_recv(c);
     }
 
     flush_report_buffered(USB_ENDPOINT_IN_CDC_DATA, false);
