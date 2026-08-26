@@ -18,6 +18,7 @@ static EmbeddedCliConfig *config;
 static volatile bool      isLoadMode = false;
 
 void virtser_recv(uint8_t c) {
+    if (cli == NULL) return;
     embeddedCliReceiveChar(cli, c);
 }
 
