@@ -43,8 +43,17 @@
 #define CFG_TUSB_OS               OPT_OS_CUSTOM
 #define CFG_TUSB_MCU              OPT_MCU_RP2040
 
+// TinyUSB host debug log (TU_LOG) is written into a RAM ring buffer on
+// core1 and dumped with the `usbdebug` virtser command. To enable, set
+// CFG_TUSB_DEBUG to 1 (errors), 2 (+ warnings) or 3 (+ info), rebuild,
+// then type `usbdebug` in the virtser terminal.
 #define CFG_TUSB_DEBUG 0
+
+// Only defined when debug is enabled: the sink function does not exist
+// otherwise, and TinyUSB only references it under CFG_TUSB_DEBUG.
+#if CFG_TUSB_DEBUG
 #define CFG_TUSB_DEBUG_PRINTF tusb_debug_printf
+#endif
 
 // Disable device stack
 #define CFG_TUD_ENABLED     0
@@ -52,9 +61,6 @@
 // Enable host stack with pio-usb if Pico-PIO-USB library is available
 #define CFG_TUH_ENABLED     1
 #define CFG_TUH_RPI_PIO_USB 1
-
-// CFG_TUSB_DEBUG is defined by compiler in DEBUG build
-// #define CFG_TUSB_DEBUG           0
 
 /* USB DMA on some MCUs can only access a specific SRAM region with restriction on alignment.
  * Tinyusb use follows macros to declare transferring memory so that they can be put
