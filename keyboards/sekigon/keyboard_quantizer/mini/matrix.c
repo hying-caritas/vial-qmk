@@ -22,7 +22,6 @@ static bool             hid_disconnect_flag;
 static uint8_t          pre_keyreport[8];
 #define LED_BLINK_TIME_MS 50
 #define KQ_PIN_LED 7
-#define MATRIX_MSBTN_ROW 22
 
 extern void busy_wait_us(uint64_t delay_us);
 static bool send_led_report(uint8_t* leds);
@@ -94,11 +93,6 @@ static bool send_led_report(uint8_t* leds) {
     }
 
     return false;
-}
-
-static volatile bool set_protocol_complete = false;
-void                 tuh_hid_set_protocol_complete_cb(uint8_t dev_addr, uint8_t instance, uint8_t protocol) {
-    set_protocol_complete = true;
 }
 
 void tuh_mount_cb(uint8_t dev_addr) {
