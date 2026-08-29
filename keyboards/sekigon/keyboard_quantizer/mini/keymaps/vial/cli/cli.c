@@ -34,6 +34,7 @@ static void onDfu(EmbeddedCli *cli, char *args, void *context) {
 
 static void onDebug(EmbeddedCli *cli, char *args, void *context) {
     debug_enable = !debug_enable;
+    printf("debug: %s\n", debug_enable ? "on" : "off");
 }
 
 void cli_init(void) {
