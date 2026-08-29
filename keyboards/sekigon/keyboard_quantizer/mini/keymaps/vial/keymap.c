@@ -15,12 +15,7 @@
  */
 #include QMK_KEYBOARD_H
 
-#include "pointing_device.h"
-#include "eeconfig.h"
-#include "vial.h"
-
 #include "quantizer_mouse.h"
-#include "report_parser.h"
 #include "identity_keymap.h"
 
 const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = IDENTITY_KEYMAP_LAYER};
@@ -46,8 +41,6 @@ void post_process_record_user(uint16_t keycode, keyrecord_t* record) {
 }
 
 #include "vial.h"
-#include "dynamic_keymap.h"
-#include "send_string.h"
 
 #ifdef VIA_ENABLE   
 #    include "via.h"
