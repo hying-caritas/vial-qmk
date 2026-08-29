@@ -3,9 +3,8 @@
 
 #pragma once
 
-extern uint8_t  encoder_modifier;
-extern uint16_t encoder_modifier_pressed_ms;
-extern bool     is_encoder_action;
+extern uint8_t encoder_modifier;
+extern bool    is_encoder_action;
 
 void post_process_record_mouse(uint16_t keycode, keyrecord_t* record);
 bool process_record_mouse(uint16_t keycode, keyrecord_t* record);

@@ -23,19 +23,12 @@ typedef enum {
     DYNAMIC_CONFIG_MOUSE_SCALE_H,
 } DYNAMIC_CONFIG_MOUSE_SCALE;
 
-extern bool          matrix_has_changed;
 extern matrix_row_t* matrix_dest;
 extern bool          is_encoder_action;
 extern bool          mouse_send_flag;
 
-uint8_t  encoder_modifier            = 0;
-uint16_t encoder_modifier_pressed_ms = 0;
-bool     is_encoder_action           = false;
-int      reset_flag                  = 0;
-
-#ifndef ENCODER_MODIFIER_TIMEOUT_MS
-#    define ENCODER_MODIFIER_TIMEOUT_MS 500
-#endif
+uint8_t encoder_modifier  = 0;
+bool    is_encoder_action = false;
 
 static int16_t  gesture_move_x          = 0;
 static int16_t  gesture_move_y          = 0;
@@ -97,17 +90,8 @@ static uint16_t get_remapped_keycode_from_keycode(uint16_t keycode) {
 }
 
 static int8_t get_mouse_scale(DYNAMIC_CONFIG_MOUSE_SCALE scale_type) {
+    (void)scale_type;
     return (16);
-    // for (uint16_t layer = 15; layer > 0; layer--) {
-    //     if (layer_state & (1 << layer)) {
-    //         int8_t scale = dynamic_config_get_mouse_scale(layer, scale_type);
-    //         if (scale != MOUSE_SCALE_TRNS) {
-    //             return scale;
-    //         }
-    //     }
-    // }
-
-    // return dynamic_config_get_mouse_scale(0, scale_type);
 }
 
 void process_gesture(uint8_t layer, gesture_id_t gesture_id) {
@@ -279,8 +263,7 @@ bool process_record_mouse(uint16_t keycode, keyrecord_t* record) {
         case QK_MODS ... QK_MODS_MAX:
             if (is_encoder_action) {
                 if (record->event.pressed) {
-                    uint8_t current_mods        = keycode >> 8;
-                    encoder_modifier_pressed_ms = timer_read();
+                    uint8_t current_mods = keycode >> 8;
                     if (current_mods != encoder_modifier) {
                         del_mods(encoder_modifier);
                         encoder_modifier = current_mods;
