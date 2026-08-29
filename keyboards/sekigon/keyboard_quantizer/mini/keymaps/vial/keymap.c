@@ -19,13 +19,11 @@
 #include "eeconfig.h"
 #include "vial.h"
 
-#include "keymap.h"
 #include "quantizer_mouse.h"
 #include "report_parser.h"
 #include "identity_keymap.h"
 
 const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = IDENTITY_KEYMAP_LAYER};
-user_config_t user_config;
 
 static uint8_t get_gesture_threshold(void) {
     return 50;
@@ -39,60 +37,12 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     return pre_process_record_mouse(keycode, record);
 }
 
-#define DEFFERED_KEY_RECORD_LEN 6
-static keyrecord_t deferred_key_record[DEFFERED_KEY_RECORD_LEN];
-
-static void push_deferred_key_record(uint16_t keycode, keyevent_t *event) {
-    for (int i = 0; i < DEFFERED_KEY_RECORD_LEN; i++) {
-        if (deferred_key_record[i].keycode == KC_NO) {
-            keyrecord_t record     = {.event = *event, .keycode = keycode};
-            deferred_key_record[i] = record;
-            return;
-        }
-    }
-}
-
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    bool cont = process_record_mouse(keycode, record);
-
-    // To apply key overrides to keycodes combined shift modifier, separate to two actions
-    if (keycode >= QK_MODS && keycode <= QK_MODS_MAX) {
-        if (record->event.pressed) {
-            register_mods(QK_MODS_GET_MODS(keycode));
-            uint16_t   deferred_keycode   = QK_MODS_GET_BASIC_KEYCODE(keycode);
-            keyevent_t deferred_key_event = (keyevent_t){.type = KEY_EVENT, .key = (keypos_t){.row = VIAL_MATRIX_MAGIC, .col = VIAL_MATRIX_MAGIC}, .pressed = 1, .time = (timer_read() | 1)};
-            push_deferred_key_record(deferred_keycode, &deferred_key_event);
-        } else {
-            uint16_t   deferred_keycode   = QK_MODS_GET_BASIC_KEYCODE(keycode);
-            keyevent_t deferred_key_event = ((keyevent_t){.type = KEY_EVENT, .key = (keypos_t){.row = VIAL_MATRIX_MAGIC, .col = VIAL_MATRIX_MAGIC}, .pressed = 0, .time = (timer_read() | 1)});
-            unregister_mods(QK_MODS_GET_MODS(keycode));
-            push_deferred_key_record(deferred_keycode, &deferred_key_event);
-        }
-        return false;
-    }
-
-    if (record->event.pressed) {
-        switch (keycode) {
-        }
-    }
-
-    return cont;
+    return process_record_mouse(keycode, record);
 }
 
 void post_process_record_user(uint16_t keycode, keyrecord_t* record) {
     post_process_record_mouse(keycode, record);
-}
-
-void housekeeping_task_user(void) {
-    for (int i = 0; i < DEFFERED_KEY_RECORD_LEN; i++) {
-        if (deferred_key_record[i].keycode != KC_NO) {
-            g_vial_magic_keycode_override = deferred_key_record[i].keycode;
-            action_exec(deferred_key_record[i].event);
-            deferred_key_record[i].keycode = KC_NO;
-        } else {
-            break;
-        }
-    }
 }
 
 #include "vial.h"
@@ -156,18 +106,9 @@ void housekeeping_task_user(void) {
 #define VIAL_COMBO_SIZE 0
 #endif
 
-// Key overrides
-#define VIAL_KEY_OVERRIDE_EEPROM_ADDR (VIAL_COMBO_EEPROM_ADDR + VIAL_COMBO_SIZE)
-
-#ifdef VIAL_KEY_OVERRIDE_ENABLE
-#define VIAL_KEY_OVERRIDE_SIZE (sizeof(vial_key_override_entry_t) * VIAL_KEY_OVERRIDE_ENTRIES)
-#else
-#define VIAL_KEY_OVERRIDE_SIZE 0
-#endif
-
 // Dynamic macro
 #ifndef DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR
-#    define DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR (VIAL_KEY_OVERRIDE_EEPROM_ADDR + VIAL_KEY_OVERRIDE_SIZE)
+#    define DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR (VIAL_COMBO_EEPROM_ADDR + VIAL_COMBO_SIZE)
 #endif
 
 // Dynamic macros are stored after the keymaps and use what is available

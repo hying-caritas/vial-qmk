@@ -3,23 +3,6 @@
     "rows": 32,
     "cols": 8
   },
-  "customKeycodes": [
-    {
-      "name": "DISABLE_KEY_OS_OVERRIDE",
-      "title": "Disable key overrides for JP/US OS",
-      "shortName": "D\nOVR"
-    },
-    {
-      "name": "ENABLE_US_KEY_ON_JP_OS_OVERRIDE",
-      "title": "Enable US keyboard on JP OS override",
-      "shortName": "UJ\nOVR"
-    },
-    {
-      "name": "ENABLE_JP_KEY_ON_US_OS_OVERRIDE",
-      "title": "Enable JP keyboard on US OS override",
-      "shortName": "JU\nOVR"
-    }
-  ],
   "layouts": {
     "labels": [
       [
