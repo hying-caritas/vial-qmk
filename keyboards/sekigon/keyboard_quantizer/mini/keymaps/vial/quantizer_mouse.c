@@ -97,8 +97,8 @@ static int8_t get_mouse_scale(DYNAMIC_CONFIG_MOUSE_SCALE scale_type) {
 void process_gesture(uint8_t layer, gesture_id_t gesture_id) {
     switch (gesture_id) {
         case GESTURE_DOWN_RIGHT ... GESTURE_UP_RIGHT: {
-            uint16_t keycode = dynamic_config_keymap_keycode_to_keycode(layer, (MATRIX_MSGES_ROW - 1) * 8 + gesture_id - GESTURE_DOWN_RIGHT);
-            if (keycode == MATRIX_MSGES_ROW * 8 + gesture_id - GESTURE_DOWN_RIGHT) {
+            uint16_t keycode = dynamic_config_keymap_keycode_to_keycode(layer, (MATRIX_MSG_ROWS - 1) * 8 + gesture_id - GESTURE_DOWN_RIGHT);
+            if (keycode == MATRIX_MSG_ROWS * 8 + gesture_id - GESTURE_DOWN_RIGHT) {
                 return;
             }
             vial_keycode_tap(keycode);
