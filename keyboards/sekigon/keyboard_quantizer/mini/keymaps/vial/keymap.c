@@ -16,28 +16,16 @@
 #include QMK_KEYBOARD_H
 
 #include "pointing_device.h"
-#include "virtser.h"
 #include "eeconfig.h"
 #include "vial.h"
 
 #include "keymap.h"
 #include "quantizer_mouse.h"
 #include "report_parser.h"
-#include "cli.h"
 #include "identity_keymap.h"
 
 const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {[0] = IDENTITY_KEYMAP_LAYER};
 user_config_t user_config;
-
-int8_t virtser_send_wrap(uint8_t c) {
-    virtser_send(c);
-    return 0;
-}
-
-void keyboard_pre_init_user(void) {
-    cli_init();
-    print_set_sendchar(virtser_send_wrap);
-}
 
 static uint8_t get_gesture_threshold(void) {
     return 50;
@@ -105,7 +93,6 @@ void housekeeping_task_user(void) {
             break;
         }
     }
-    cli_exec();
 }
 
 #include "vial.h"
