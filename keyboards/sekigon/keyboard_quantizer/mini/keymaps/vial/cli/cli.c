@@ -6,6 +6,7 @@
 
 #include "debug.h"
 #include "bootloader.h"
+#include "tusb.h"
 #include "pio_usb_ll.h"
 
 extern void tusb_print_debug_buffer(void);
@@ -37,6 +38,27 @@ static void onDebug(EmbeddedCli *cli, char *args, void *context) {
     printf("debug: %s\n", debug_enable ? "on" : "off");
 }
 
+static void onUsbInfo(EmbeddedCli *cli, char *args, void *context) {
+    for (int i = 0; i < PIO_USB_ROOT_PORT_CNT; i++) {
+        root_port_t *root = PIO_USB_ROOT_PORT(i);
+        uint8_t dp_raw = gpio_get(root->pin_dp);
+        uint8_t dm_raw = gpio_get(root->pin_dm);
+        port_pin_status_t ls = pio_usb_bus_get_line_state(root);
+        printf("port%d: init=%d conn=%d susp=%d fs=%d ints=0x%lx dp=%d dm=%d ls=%d\n",
+               i, root->initialized, root->connected, root->suspended,
+               root->is_fullspeed, (unsigned long)root->ints,
+               dp_raw, dm_raw, ls);
+    }
+    for (uint8_t addr = 1; addr <= CFG_TUH_DEVICE_MAX; addr++) {
+        if (tuh_connected(addr)) {
+            uint16_t vid = 0, pid = 0;
+            tuh_vid_pid_get(addr, &vid, &pid);
+            printf("dev%d: vid=0x%04x pid=0x%04x hid_if=%d\n",
+                   addr, vid, pid, tuh_hid_instance_count(addr));
+        }
+    }
+}
+
 void cli_init(void) {
     config                     = embeddedCliDefaultConfig();
     config->cliBuffer          = cliBuffer;
@@ -54,6 +76,9 @@ void cli_init(void) {
     embeddedCliAddBinding(
         cli, (CliCommandBinding){"debug", "toggle debug option", false, NULL,
                                  onDebug});
+    embeddedCliAddBinding(
+        cli, (CliCommandBinding){"usbinfo", "show USB host status", false, NULL,
+                                 onUsbInfo});
     cli_initialized = true;
 }
 
