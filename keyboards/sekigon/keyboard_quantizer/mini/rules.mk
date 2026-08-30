@@ -1,8 +1,6 @@
 SRC += matrix.c c1_main.c c1_usbh.c tusb_os_custom.c
 CUSTOM_MATRIX = lite
-
-# Mouse forwarding is added together with the vial keymap mouse support
-POINTING_DEVICE_ENABLE = no
+POINTING_DEVICE_DRIVER = custom
 
 OPT_DEFS += -DCRT0_EXTRA_CORES_NUMBER=1
 
