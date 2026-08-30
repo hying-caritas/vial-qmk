@@ -11,6 +11,7 @@
         "extrakey": true,
         "mousekey": true,
         "nkro": true,
+        "virtser": true,
         "pointing_device": true
     },
     "qmk": {
